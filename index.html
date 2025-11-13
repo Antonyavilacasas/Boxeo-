@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNOCKOUT STORE - Equipamiento Profesional de Boxeo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #c41e3a;
+            --secondary: #1a1a1a;
+            --accent: #ffd700;
+            --text: #ffffff;
+            --bg-dark: #0a0a0a;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--bg-dark) 100%);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(196, 30, 58, 0.3);
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 10px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 24px;
+            transition: transform 0.3s;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.2);
+            color: var(--primary);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%231a1a1a" width="1200" height="600"/><path fill="%23c41e3a" opacity="0.1" d="M0 300 Q300 100 600 300 T1200 300 V600 H0 Z"/></svg>');
+            background-size: cover;
+            background-position: center;
+            padding: 120px 30px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            margin-bottom: 20px;
+            color: var(--accent);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            animation: fadeInDown 1s;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero p {
+            font-size: 24px;
+            margin-bottom: 30px;
+            animation: fadeIn 1.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cta-button {
+            background: var(--primary);
+            color: white;
+            padding: 18px 45px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 20px rgba(196, 30, 58, 0.4);
+        }
+
+        .cta-button:hover {
+            background: #a01830;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(196, 30, 58, 0.6);
+        }
+
+        .section {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 0 30px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            animation: slideIn 1s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        .product-card {
+            background: var(--secondary);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(196, 30, 58, 0.4);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        .product-card:hover .product-image::before {
+            left: 100%;
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .product-description {
+            font-size: 15px;
+            color: #cccccc;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .add-to-cart:hover {
+            background: #a01830;
+            transform: scale(1.05);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            background: var(--secondary);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .feature-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-modal.active {
+            display: flex;
+        }
+
+        .cart-content {
+            background: var(--secondary);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(196, 30, 58, 0.5);
+        }
+
+        .close-cart {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+
+        .close-cart:hover {
+            color: var(--primary);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 15px;
+        }
+
+        .cart-total {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 30px 0;
+            text-align: right;
+        }
+
+        .whatsapp-button {
+            background: #25D366;
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .whatsapp-button:hover {
+            background: #20BA5A;
+            transform: scale(1.05);
+        }
+
+        footer {
+            background: var(--secondary);
+            text-align: center;
+            padding: 50px 30px;
+            margin-top: 100px;
+            border-top: 3px solid var(--primary);
+        }
+
+        .contact-info {
+            font-size: 20px;
+            margin: 20px 0;
+            color: var(--accent);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 18px;
+        }
+
+        .remove-item {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .remove-item:hover {
+            background: #a01830;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 42px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .section-title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🥊 KNOCKOUT STORE</div>
+            <ul class="nav-links">
+                <li><a href="#inicio">INICIO</a></li>
+                <li><a href="#productos">PRODUCTOS</a></li>
+                <li><a href="#caracteristicas">CARACTERÍSTICAS</a></li>
+                <li><a href="#contacto">CONTACTO</a></li>
+            </ul>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒
+                <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero" id="inicio">
+        <h1>EQUIPAMIENTO PROFESIONAL</h1>
+        <p>LA MEJOR CALIDAD PARA CAMPEONES</p>
+        <button class="cta-button" onclick="document.getElementById('productos').scrollIntoView({behavior: 'smooth'})">
+            COMPRAR AHORA
+        </button>
+    </section>
+
+    <section class="section" id="productos">
+        <h2 class="section-title">NUESTROS PRODUCTOS</h2>
+        <div class="products-grid">
+            <div class="product-card">
+                <div class="product-image">🥊</div>
+                <div class="product-info">
+                    <h3 class="product-name">GUANTES PROFESIONALES</h3>
+                    <p class="product-description">Guantes de alta calidad con relleno de gel profesional. Perfectos para entrenamiento intensivo y combates.</p>
+                    <div class="product-price">$385.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('GUANTES PROFESIONALES', 385000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">👊</div>
+                <div class="product-info">
+                    <h3 class="product-name">VENDAS DEPORTIVAS</h3>
+                    <p class="product-description">Vendas elásticas premium de 4.5 metros. Máxima protección y soporte para tus manos.</p>
+                    <div class="product-price">$45.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('VENDAS DEPORTIVAS', 45000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🎯</div>
+                <div class="product-info">
+                    <h3 class="product-name">SACO DE BOXEO 150CM</h3>
+                    <p class="product-description">Saco profesional de 50kg con cadena reforzada. Material sintético de alta resistencia.</p>
+                    <div class="product-price">$650.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('SACO DE BOXEO 150CM', 650000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🛡️</div>
+                <div class="product-info">
+                    <h3 class="product-name">PROTECTOR BUCAL</h3>
+                    <p class="product-description">Protector anatómico de doble capa con caja protectora. Ajuste personalizado.</p>
+                    <div class="product-price">$55.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('PROTECTOR BUCAL', 55000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">⚡</div>
+                <div class="product-info">
+                    <h3 class="product-name">CASCO PROTECTOR</h3>
+                    <p class="product-description">Casco de entrenamiento con acolchado extra. Protección completa para rostro y cabeza.</p>
+                    <div class="product-price">$420.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('CASCO PROTECTOR', 420000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">👕</div>
+                <div class="product-info">
+                    <h3 class="product-name">SHORTS PROFESIONALES</h3>
+                    <p class="product-description">Shorts satinados con diseño ergonómico. Máxima comodidad y libertad de movimiento.</p>
+                    <div class="product-price">$120.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('SHORTS PROFESIONALES', 120000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🎪</div>
+                <div class="product-info">
+                    <h3 class="product-name">RING PROFESIONAL</h3>
+                    <p class="product-description">Ring de competición 6x6 metros con lona antideslizante y esquineros acolchados.</p>
+                    <div class="product-price">$8.500.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('RING PROFESIONAL', 8500000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">⏱️</div>
+                <div class="product-info">
+                    <h3 class="product-name">CRONÓMETRO ROUNDS</h3>
+                    <p class="product-description">Timer digital programable para rounds. Señales visuales y sonoras de alta calidad.</p>
+                    <div class="product-price">$280.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('CRONÓMETRO ROUNDS', 280000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">💪</div>
+                <div class="product-info">
+                    <h3 class="product-name">PATAS DE BOXEO</h3>
+                    <p class="product-description">Set de manoplas profesionales curvas. Ideales para entrenamiento de precisión.</p>
+                    <div class="product-price">$340.000 COP</div>
+                    <button class="add-to-cart" onclick="addToCart('PATAS DE BOXEO', 340000)">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="caracteristicas">
+        <h2 class="section-title">¿POR QUÉ ELEGIRNOS?</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3 class="feature-title">CALIDAD PREMIUM</h3>
+                <p>Productos certificados de la más alta calidad utilizados por profesionales.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚚</div>
+                <h3 class="feature-title">ENVÍO NACIONAL</h3>
+                <p>Envíos seguros a toda Colombia. Entrega rápida y confiable.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💳</div>
+                <h3 class="feature-title">PAGO SEGURO</h3>
+                <p>Múltiples métodos de pago. Transacciones 100% seguras.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3 class="feature-title">ASESORÍA EXPERTA</h3>
+                <p>Te ayudamos a elegir el equipo perfecto para tu nivel.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-content">
+            <span class="close-cart" onclick="toggleCart()">✕</span>
+            <h2 class="section-title">TU CARRITO</h2>
+            <div id="cart-items"></div>
+            <div class="cart-total" id="cart-total">TOTAL: $0 COP</div>
+            <button class="whatsapp-button" onclick="sendWhatsApp()">
+                <span>📱</span> COMPLETAR PEDIDO POR WHATSAPP
+            </button>
+        </div>
+    </div>
+
+    <footer id="contacto">
+        <h3 style="font-size: 28px; color: var(--accent); margin-bottom: 20px;">KNOCKOUT STORE</h3>
+        <p class="contact-info">📱 WhatsApp: +57 301 555 8899</p>
+        <p class="contact-info">📧 Email: contacto@knockoutstore.co</p>
+        <p class="contact-info">📍 Medellín, Colombia</p>
+        <p style="margin-top: 30px; color: #888;">© 2025 KNOCKOUT STORE - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        let cart = [];
+
+        function addToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            
+            updateCart();
+            showNotification('¡Producto agregado al carrito!');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="empty-cart">Tu carrito está vacío</div>';
+                cartTotal.textContent = 'TOTAL: $0 COP';
+                return;
+            }
+            
+            let itemsHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                itemsHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <strong style="color: var(--accent);">${item.name}</strong><br>
+                            <span style="color: #888;">Cantidad: ${item.quantity} × $${item.price.toLocaleString('es-CO')} COP</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: var(--primary); font-size: 20px; font-weight: bold; margin-bottom: 10px;">
+                                $${subtotal.toLocaleString('es-CO')} COP
+                            </div>
+                            <button class="remove-item" onclick="removeFromCart(${index})">ELIMINAR</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cartItems.innerHTML = itemsHTML;
+            cartTotal.textContent = `TOTAL: $${total.toLocaleString('es-CO')} COP`;
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('active');
+        }
+
+        function sendWhatsApp() {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+            
+            let message = '¡Hola! Quiero realizar el siguiente pedido:%0A%0A';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                message += `✓ ${item.name}%0ACantidad: ${item.quantity}%0APrecio: $${subtotal.toLocaleString('es-CO')} COP%0A%0A`;
+            });
+            
+            message += `*TOTAL: $${total.toLocaleString('es-CO')} COP*`;
+            
+            const whatsappNumber = '573015558899';
+            window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 30px;
+                background: var(--primary);
+                color: white;
+                padding: 20px 30px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 3000;
+                animation: slideInRight 0.5s, slideOutRight 0.5s 2.5s;
+                box-shadow: 0 10px 30px rgba(196, 30, 58, 0.5);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
